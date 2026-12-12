@@ -137,7 +137,7 @@ Enhancement suggestions are tracked as [GitHub issues](https://github.com/Rich-H
 Prerequisites:
 
 - Node.js **20** or later (see `engines` in `package.json`)
-- [Nub](https://nubjs.com) (manages Node and the package manager, same setup as CI; see [.github/workflows/quality.yml](.github/workflows/quality.yml), [.github/workflows/verification.yml](.github/workflows/verification.yml), [.github/workflows/security.yml](.github/workflows/security.yml), and [.github/workflows/integration.yml](.github/workflows/integration.yml))
+- [Nub](https://nubjs.com) (manages Node and the package manager, same setup as CI; see [.github/workflows/quality.yml](../.github/workflows/quality.yml), [.github/workflows/verification.yml](../.github/workflows/verification.yml), [.github/workflows/security.yml](../.github/workflows/security.yml), and [.github/workflows/integration.yml](../.github/workflows/integration.yml))
 
 Clone the repository, install dependencies, and build:
 
@@ -167,9 +167,9 @@ nub run audit
 
 `nub run test:integration` runs the integration suite in `test/integration`.
 
-`nub run audit` runs the dependency audit that also backs [.github/workflows/security.yml](.github/workflows/security.yml).
+`nub run audit` runs the dependency audit that also backs [.github/workflows/security.yml](../.github/workflows/security.yml).
 
-The scheduled integration workflow in [.github/workflows/integration.yml](.github/workflows/integration.yml) runs `nub run test:integration`. The PR performance workflow in [.github/workflows/performance.yml](.github/workflows/performance.yml) runs `nub run perf` on Ubuntu. When the `SSH_PRIVATE_KEY` repository secret is available, the integration workflow also includes built-in SSH-backed private fixtures for [YogliB/degit-test](https://github.com/YogliB/degit-test) and the automatic fallback path.
+The scheduled integration workflow in [.github/workflows/integration.yml](../.github/workflows/integration.yml) runs `nub run test:integration`. The PR performance workflow in [.github/workflows/performance.yml](../.github/workflows/performance.yml) runs `nub run perf` on Ubuntu. When the `SSH_PRIVATE_KEY` repository secret is available, the integration workflow also includes built-in SSH-backed private fixtures for [YogliB/degit-test](https://github.com/YogliB/degit-test) and the automatic fallback path.
 
 A small proof-of-concept docs-sync workflow also runs on PRs that change `src/**/*.ts` and `assets/help.md`, using OpenRouter through Claude Code Action. It expects `OPENROUTER_API_KEY` and `OPENROUTER_ANTHROPIC_BASE_URL` repository secrets.
 
