@@ -64,27 +64,29 @@
 		"fuzzysearch": "1.0.3",
 		"https-proxy-agent": "5.0.0",
 		"husky": "9.1.7",
-		"isomorphic-git": "1.38.1",
+		"isomorphic-git": "1.45.14",
 		"jscpd": "4.0.9",
 		"knip": "6.41.0",
 		"lint-staged": "10.5.4",
 		"mri": "1.1.6",
 		"oxfmt": "0.73.0",
 		"oxlint": "1.88.0",
-		"tar": "7.5.21",
+		"tar": "8.1.10",
 		"tiny-glob": "0.2.8",
 		"tsdown": "0.21.10",
 		"typescript": "6.0.3",
-		"vite": "8.3.4",
+		"vite": "8.4.4",
 		"vitest": "5.0.4",
 		"yoctocolors": "2.1.2"
 	},
 	"overrides": {
 		"brace-expansion": "1.1.16",
+		"cross-spawn": "7.1.1",
 		"nanoid": "3.3.18",
 		"postcss": "8.5.23",
+		"semver": "7.8.6",
 		"source-map-js": "1.2.2",
-		"vite": "8.3.4"
+		"vite": "8.4.4"
 	},
 	"lint-staged": {
 		"*.{js,ts}": [
