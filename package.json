@@ -75,16 +75,18 @@
 		"tiny-glob": "0.2.8",
 		"tsdown": "0.21.10",
 		"typescript": "6.0.3",
-		"vite": "8.3.4",
+		"vite": "8.4.4",
 		"vitest": "5.0.4",
 		"yoctocolors": "2.1.2"
 	},
 	"overrides": {
 		"brace-expansion": "1.1.16",
+		"cross-spawn": "7.1.1",
 		"nanoid": "3.3.18",
 		"postcss": "8.5.23",
+		"semver": "7.8.6",
 		"source-map-js": "1.2.2",
-		"vite": "8.3.4"
+		"vite": "8.4.4"
 	},
 	"lint-staged": {
 		"*.{js,ts}": [
