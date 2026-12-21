@@ -29,7 +29,12 @@ export function safeResolve(root: string, file: string): string | undefined {
 	const filePath = path.resolve(root, file);
 	const relativePath = path.relative(root, filePath);
 
-	if (relativePath === '' || relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+	if (
+		relativePath === '' ||
+		relativePath === '..' ||
+		relativePath.startsWith(`..${path.sep}`) ||
+		path.isAbsolute(relativePath)
+	) {
 		return undefined;
 	}
 
@@ -257,7 +262,8 @@ function unstashSymlink(tmpFile: string, targetPath: string, tmpDir: string): vo
 		? linkTarget
 		: path.resolve(path.dirname(targetPath), linkTarget);
 	const stashRel = path.relative(tmpDir, resolvedStashTarget);
-	const insideStash = !stashRel.startsWith('..') && !path.isAbsolute(stashRel);
+	const insideStash =
+		stashRel !== '..' && !stashRel.startsWith(`..${path.sep}`) && !path.isAbsolute(stashRel);
 	let linkTargetIsDir = false;
 	try {
 		// eslint-disable-next-line security/detect-non-literal-fs-filename

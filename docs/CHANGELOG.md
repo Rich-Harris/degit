@@ -1,5 +1,9 @@
 # degit changelog
 
+## Unreleased
+
+- Fix `remove`/`keep`/`search_replace` directives rejecting in-destination paths whose first segment begins with two dots (e.g. `..foo`).
+
 ## [3.11.0]
 
 - Add `--no-actions` flag and `actions` option to skip `degit.json` actions after cloning.
