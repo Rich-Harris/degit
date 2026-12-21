@@ -108,7 +108,11 @@ function checkResolvedPath(root: string, filePath: string, isSymlink: boolean): 
 		try {
 			const parentReal = fs.realpathSync(path.dirname(filePath));
 			const relativePath = path.relative(root, parentReal);
-			if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+			if (
+				relativePath === '..' ||
+				relativePath.startsWith(`..${path.sep}`) ||
+				path.isAbsolute(relativePath)
+			) {
 				return { ok: false, missing: false };
 			}
 			return { ok: true };
