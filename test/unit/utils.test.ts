@@ -243,6 +243,13 @@ describe('shared utils', () => {
 		assert.equal(safeResolve(root, 'foo'), path.join(root, 'foo'));
 	});
 
+	it('allows in-root names beginning with two dots when resolving inside the root', () => {
+		const root = path.resolve('/tmp/degit-safe-test');
+		assert.equal(safeResolve(root, '..foo'), path.join(root, '..foo'));
+		assert.equal(safeResolve(root, '..hidden/file'), path.join(root, '..hidden', 'file'));
+		assert.equal(safeResolve(root, '../outside'), undefined);
+	});
+
 	it('reports missing, existing, non-directory and broken-symlink destinations when validating a destination', () => {
 		const root = fs.mkdtempSync(path.join(process.cwd(), 'validate-dest-'));
 		const missing = path.join(root, 'missing');
