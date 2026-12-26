@@ -170,7 +170,11 @@ export function copyToStash(dir: string, dest: string): StashedEntry[] {
 			fs.symlinkSync(linkTarget, targetPath, linkTargetIsDir ? 'dir' : 'file');
 		} else if (isDir) {
 			// eslint-disable-next-line security/detect-non-literal-fs-filename
-			fs.cpSync(filePath, targetPath, { recursive: true, dereference: false });
+			fs.cpSync(filePath, targetPath, {
+				recursive: true,
+				dereference: false,
+				verbatimSymlinks: true,
+			});
 		} else {
 			// eslint-disable-next-line security/detect-non-literal-fs-filename
 			fs.copyFileSync(filePath, targetPath);
@@ -226,7 +230,12 @@ export function unstashFiles(dir: string, dest: string, keepCloneOutput = true):
 		if (dirs.includes(filename)) {
 			removeConflictingDest(targetPath, true, false, force);
 			// eslint-disable-next-line security/detect-non-literal-fs-filename
-			fs.cpSync(tmpFile, targetPath, { force: true, recursive: true, dereference: false });
+			fs.cpSync(tmpFile, targetPath, {
+				force: true,
+				recursive: true,
+				dereference: false,
+				verbatimSymlinks: true,
+			});
 			// eslint-disable-next-line security/detect-non-literal-fs-filename
 			fs.rmSync(tmpFile, { force: true, recursive: true });
 		} else if (symlinks.includes(filename)) {

@@ -1,5 +1,9 @@
 # degit changelog
 
+## Unreleased
+
+- Preserve relative symlink targets when copying templates and restoring existing files.
+
 ## [3.11.0]
 
 - Add `--no-actions` flag and `actions` option to skip `degit.json` actions after cloning.
