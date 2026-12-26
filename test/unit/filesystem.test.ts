@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'vitest';
-import { getDirectives, keepFiles } from '../../src/operations/filesystem.js';
+import { copyRepoSubdir, getDirectives, keepFiles } from '../../src/operations/filesystem.js';
 import type { EventInfo } from '../../src/domain/types.js';
 
 function makeTempWorkspace() {
@@ -19,6 +19,33 @@ function runKeepFiles(root: string, files: string[] | undefined) {
 
 /* eslint-disable max-lines-per-function */
 describe('filesystem', () => {
+	it('preserves relative symlink targets when copying a repository subdirectory', () => {
+		const root = makeTempWorkspace();
+		const source = path.join(root, 'source', 'app');
+		const dest = path.join(root, 'dest');
+
+		try {
+			fs.mkdirSync(path.join(source, 'nested'), { recursive: true });
+			fs.writeFileSync(path.join(source, 'AGENTS.md'), 'instructions\n');
+			fs.symlinkSync('AGENTS.md', path.join(source, 'CLAUDE.md'));
+			fs.symlinkSync('../AGENTS.md', path.join(source, 'nested', 'link.md'));
+			fs.symlinkSync('missing.md', path.join(source, 'dangling.md'));
+			fs.mkdirSync(dest);
+			fs.writeFileSync(path.join(dest, 'existing.txt'), 'existing\n');
+			fs.writeFileSync(path.join(dest, 'AGENTS.md'), 'old\n');
+
+			copyRepoSubdir(path.join(root, 'source'), dest, 'app');
+
+			assert.equal(fs.readlinkSync(path.join(dest, 'CLAUDE.md')), 'AGENTS.md');
+			assert.equal(fs.readlinkSync(path.join(dest, 'nested', 'link.md')), '../AGENTS.md');
+			assert.equal(fs.readlinkSync(path.join(dest, 'dangling.md')), 'missing.md');
+			assert.equal(fs.readFileSync(path.join(dest, 'CLAUDE.md'), 'utf8'), 'instructions\n');
+			assert.equal(fs.readFileSync(path.join(dest, 'existing.txt'), 'utf8'), 'existing\n');
+		} finally {
+			fs.rmSync(root, { force: true, recursive: true });
+		}
+	});
+
 	it('loads and removes directives when degit.json is a regular JSON file', () => {
 		const root = makeTempWorkspace();
 		const directives = [{ action: 'remove', files: 'LICENSE' }];

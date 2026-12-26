@@ -289,7 +289,7 @@ async function copyExtractedFiles(sourceDir: string, destDir: string) {
 		entries.map(async (entry) => {
 			const sourcePath = path.join(sourceDir, entry.name);
 			const destinationPath = path.join(destDir, entry.name);
-			await cp(sourcePath, destinationPath, { recursive: true });
+			await cp(sourcePath, destinationPath, { recursive: true, verbatimSymlinks: true });
 		}),
 	);
 }

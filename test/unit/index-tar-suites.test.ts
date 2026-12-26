@@ -2,6 +2,7 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
+import * as tar from 'tar';
 import degit from '../../src/index.js';
 import {
 	compareDirToExpected,
@@ -238,6 +239,30 @@ vi.mock('../../src/shared/utils.js', async () => {
 describe('degit index tar suites', () => {
 	beforeEach(() => fs.rmSync(suiteTmp, { force: true, recursive: true }));
 	afterEach(() => fs.rmSync(suiteTmp, { force: true, recursive: true }));
+
+	it('preserves relative symlink targets when cloning an archive', async () => {
+		const test = providerCases[0];
+		const archiveRoot = path.join(suiteTmp, test.archiveRoot);
+		const archiveFile = path.join(suiteTmp, 'symlinks.tar.gz');
+		const dest = path.join(suiteTmp, 'test-repo');
+		clearArchiveCache(suiteCache, test);
+		fs.mkdirSync(path.join(archiveRoot, 'nested'), { recursive: true });
+		fs.writeFileSync(path.join(archiveRoot, 'AGENTS.md'), 'instructions\n');
+		fs.symlinkSync('AGENTS.md', path.join(archiveRoot, 'CLAUDE.md'));
+		fs.symlinkSync('../AGENTS.md', path.join(archiveRoot, 'nested', 'link.md'));
+		fs.symlinkSync('missing.md', path.join(archiveRoot, 'dangling.md'));
+		await tar.create({ C: suiteTmp, file: archiveFile, gzip: true }, [test.archiveRoot]);
+
+		await degit(test.publicSrc, {
+			fetch: createCopyFetch(archiveFile).fn,
+			git: createMockGit({ [`fetchRefs ${test.url}`]: gitRefs }).fn,
+		}).clone(dest);
+
+		assert.equal(fs.readlinkSync(path.join(dest, 'CLAUDE.md')), 'AGENTS.md');
+		assert.equal(fs.readlinkSync(path.join(dest, 'nested', 'link.md')), '../AGENTS.md');
+		assert.equal(fs.readlinkSync(path.join(dest, 'dangling.md')), 'missing.md');
+		assert.equal(fs.readFileSync(path.join(dest, 'CLAUDE.md'), 'utf8'), 'instructions\n');
+	});
 
 	providerCases.forEach((test) => {
 		it(`falls back to git clone using the source transport when redirect leads to 403 for ${test.site}`, async () => {

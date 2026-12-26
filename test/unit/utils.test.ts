@@ -318,6 +318,33 @@ describe('shared utils', () => {
 		}
 	});
 
+	it('preserves nested relative symlink targets when stashing and restoring files', () => {
+		const root = fs.mkdtempSync(path.join(process.cwd(), 'stash-nested-symlink-'));
+		const cacheDir = path.join(root, 'cache');
+		const dest = path.join(root, 'dest');
+		const nested = path.join(dest, 'nested');
+
+		try {
+			fs.mkdirSync(nested, { recursive: true });
+			fs.writeFileSync(path.join(nested, 'target.txt'), 'content\n');
+			fs.symlinkSync('target.txt', path.join(nested, 'link.txt'));
+			fs.symlinkSync('missing.txt', path.join(nested, 'dangling.txt'));
+
+			removeStashedFromDest(copyToStash(cacheDir, dest));
+			assert.equal(
+				fs.readlinkSync(path.join(cacheDir, 'tmp', 'nested', 'link.txt')),
+				'target.txt',
+			);
+
+			unstashFiles(cacheDir, dest);
+			assert.equal(fs.readlinkSync(path.join(nested, 'link.txt')), 'target.txt');
+			assert.equal(fs.readlinkSync(path.join(nested, 'dangling.txt')), 'missing.txt');
+			assert.equal(fs.readFileSync(path.join(nested, 'link.txt'), 'utf8'), 'content\n');
+		} finally {
+			fs.rmSync(root, { force: true, recursive: true });
+		}
+	});
+
 	it('restores the stashed degit.json when keepCloneOutput is false', () => {
 		const root = fs.mkdtempSync(path.join(process.cwd(), 'stash-degit-json-false-'));
 		const cacheDir = path.join(root, 'cache');
