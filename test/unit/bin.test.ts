@@ -181,6 +181,24 @@ describe('degit bin', () => {
 		assert.ok(out.includes('degit'));
 	});
 
+	it('writes help to stdout when argv includes -h', async () => {
+		const chunks: string[] = [];
+		const orig = process.stdout.write.bind(process.stdout);
+		process.stdout.write = ((chunk, enc, cb) => {
+			chunks.push(String(chunk));
+			cb?.();
+			return true;
+		}) as typeof process.stdout.write;
+		try {
+			await main(['node', 'bin', '-h']);
+		} finally {
+			process.stdout.write = orig;
+		}
+		const out = chunks.join('');
+		assert.ok(out.length > 0);
+		assert.ok(out.includes('degit'));
+	});
+
 	const expectedVersion = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'))
 		.version as string;
 
