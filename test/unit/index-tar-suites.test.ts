@@ -259,7 +259,10 @@ describe('degit index tar suites', () => {
 		}).clone(dest);
 
 		assert.equal(fs.readlinkSync(path.join(dest, 'CLAUDE.md')), 'AGENTS.md');
-		assert.equal(fs.readlinkSync(path.join(dest, 'nested', 'link.md')), '../AGENTS.md');
+		assert.equal(
+			fs.readlinkSync(path.join(dest, 'nested', 'link.md')),
+			path.normalize('../AGENTS.md'),
+		);
 		assert.equal(fs.readlinkSync(path.join(dest, 'dangling.md')), 'missing.md');
 		assert.equal(fs.readFileSync(path.join(dest, 'CLAUDE.md'), 'utf8'), 'instructions\n');
 	});

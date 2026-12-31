@@ -97,30 +97,43 @@ describe('shared utils', () => {
 		}
 	});
 
-	it('restores the stashed degit.json when the clone removed it before unstash', () => {
-		const root = fs.mkdtempSync(path.join(process.cwd(), 'stash-degit-json-removed-'));
-		const cacheDir = path.join(root, 'cache');
-		const dest = path.join(root, 'dest');
+	for (const { scenario, prepare, keepCloneOutput } of [
+		{
+			scenario: 'the clone removed it before unstash',
+			prepare: (dest: string) => fs.unlinkSync(path.join(dest, 'degit.json')),
+			keepCloneOutput: undefined,
+		},
+		{
+			scenario: 'keepCloneOutput is false',
+			prepare: () => undefined,
+			keepCloneOutput: false,
+		},
+	]) {
+		it(`restores the stashed degit.json when ${scenario}`, () => {
+			const root = fs.mkdtempSync(path.join(process.cwd(), 'stash-degit-json-removed-'));
+			const cacheDir = path.join(root, 'cache');
+			const dest = path.join(root, 'dest');
 
-		try {
-			fs.mkdirSync(dest, { recursive: true });
-			fs.writeFileSync(path.join(dest, 'degit.json'), 'original\n');
-			fs.writeFileSync(path.join(dest, 'other.txt'), 'other\n');
+			try {
+				fs.mkdirSync(dest, { recursive: true });
+				fs.writeFileSync(path.join(dest, 'degit.json'), 'original\n');
+				fs.writeFileSync(path.join(dest, 'other.txt'), 'other\n');
 
-			removeStashedFromDest(copyToStash(cacheDir, dest));
+				removeStashedFromDest(copyToStash(cacheDir, dest));
 
-			fs.writeFileSync(path.join(dest, 'degit.json'), 'clone\n');
-			fs.unlinkSync(path.join(dest, 'degit.json'));
+				fs.writeFileSync(path.join(dest, 'degit.json'), 'clone\n');
+				prepare(dest);
 
-			unstashFiles(cacheDir, dest);
+				unstashFiles(cacheDir, dest, keepCloneOutput);
 
-			assert.equal(fs.readFileSync(path.join(dest, 'degit.json'), 'utf8'), 'original\n');
-			assert.equal(fs.readFileSync(path.join(dest, 'other.txt'), 'utf8'), 'other\n');
-			assert.equal(fs.existsSync(path.join(cacheDir, 'tmp')), false);
-		} finally {
-			fs.rmSync(root, { force: true, recursive: true });
-		}
-	});
+				assert.equal(fs.readFileSync(path.join(dest, 'degit.json'), 'utf8'), 'original\n');
+				assert.equal(fs.readFileSync(path.join(dest, 'other.txt'), 'utf8'), 'other\n');
+				assert.equal(fs.existsSync(path.join(cacheDir, 'tmp')), false);
+			} finally {
+				fs.rmSync(root, { force: true, recursive: true });
+			}
+		});
+	}
 
 	it('resumes redirect responses when following a redirected archive fetch', async () => {
 		const createWriteStreamSpy = vi.spyOn(fs, 'createWriteStream').mockReturnValue({
@@ -340,30 +353,6 @@ describe('shared utils', () => {
 			assert.equal(fs.readlinkSync(path.join(nested, 'link.txt')), 'target.txt');
 			assert.equal(fs.readlinkSync(path.join(nested, 'dangling.txt')), 'missing.txt');
 			assert.equal(fs.readFileSync(path.join(nested, 'link.txt'), 'utf8'), 'content\n');
-		} finally {
-			fs.rmSync(root, { force: true, recursive: true });
-		}
-	});
-
-	it('restores the stashed degit.json when keepCloneOutput is false', () => {
-		const root = fs.mkdtempSync(path.join(process.cwd(), 'stash-degit-json-false-'));
-		const cacheDir = path.join(root, 'cache');
-		const dest = path.join(root, 'dest');
-
-		try {
-			fs.mkdirSync(dest, { recursive: true });
-			fs.writeFileSync(path.join(dest, 'degit.json'), 'original\n');
-			fs.writeFileSync(path.join(dest, 'other.txt'), 'other\n');
-
-			removeStashedFromDest(copyToStash(cacheDir, dest));
-
-			fs.writeFileSync(path.join(dest, 'degit.json'), 'clone\n');
-
-			unstashFiles(cacheDir, dest, false);
-
-			assert.equal(fs.readFileSync(path.join(dest, 'degit.json'), 'utf8'), 'original\n');
-			assert.equal(fs.readFileSync(path.join(dest, 'other.txt'), 'utf8'), 'other\n');
-			assert.equal(fs.existsSync(path.join(cacheDir, 'tmp')), false);
 		} finally {
 			fs.rmSync(root, { force: true, recursive: true });
 		}
