@@ -258,11 +258,7 @@ export function copyRepoSubdir(srcDir: string, dest: string, subdir: string) {
 
 	fs.mkdirSync(dest, { recursive: true });
 
-	for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
-		const srcPath = path.join(source, entry.name);
-		const destPath = path.join(dest, entry.name);
-		fs.cpSync(srcPath, destPath, { recursive: true });
-	}
+	fs.cpSync(source, dest, { recursive: true, verbatimSymlinks: true });
 }
 
 /* eslint-enable security/detect-non-literal-fs-filename */

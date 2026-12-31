@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Preserve relative symlink targets when copying templates and restoring existing files.
 - Fix `-h` so it shows the help text, as documented, instead of starting interactive mode.
 
 ## [3.11.0]
