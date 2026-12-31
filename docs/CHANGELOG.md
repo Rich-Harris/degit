@@ -1,5 +1,9 @@
 # degit changelog
 
+## Unreleased
+
+- Fix `-h` so it shows the help text, as documented, instead of starting interactive mode.
+
 ## [3.11.0]
 
 - Add `--no-actions` flag and `actions` option to skip `degit.json` actions after cloning.

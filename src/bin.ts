@@ -63,12 +63,13 @@ function parseCliArgs(argv: string[]) {
 			c: 'cache',
 			f: 'force',
 			F: 'files',
+			h: 'help',
 			m: 'mode',
 			r: 'repo-name',
 			v: 'verbose',
 			V: 'version',
 		},
-		boolean: ['force', 'cache', 'repo-name', 'verbose', 'version', 'actions'],
+		boolean: ['force', 'cache', 'help', 'repo-name', 'verbose', 'version', 'actions'],
 		string: ['files', 'mode', 'allow-env'],
 	}) as CliArgs;
 }
